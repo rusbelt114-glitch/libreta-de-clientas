@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Reservar cita · Vicky Nails</title>
-  <meta name="description" content="Elige tu diseño, colores, día y hora para agendar tu próxima cita en Vicky Nails." />
+  <meta name="description" content="Elige tu diseño del catálogo o cotiza tu diseño personalizado con pedrería y detalles, y reserva tu cita en Vicky Nails." />
   <meta name="theme-color" content="#c45371" />
 
   <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png" />
@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="./styles.css?v=5" />
+  <link rel="stylesheet" href="./styles.css?v=6" />
 </head>
 <body class="booking-body">
   <main class="booking-wrap">
@@ -22,25 +22,37 @@
     <header class="booking-hero">
       <img id="bk-studio-avatar" class="booking-avatar" src="./assets/studio-avatar.jpg" alt="Logo del estudio" />
       <h1 id="bk-studio-name" class="booking-title">Vicky Nails</h1>
-      <p class="booking-tagline">Elige tu diseño, tus colores y reserva tu próxima cita en menos de un minuto.</p>
+      <p class="booking-tagline">Elige tu diseño, cotiza tus detalles y pedrería, y reserva tu próxima cita aquí mismo.</p>
       <div class="booking-chips">
         <span class="badge badge-accent">Lun – Sáb · 9:00 a 18:00</span>
-        <a href="./cotizador.html" class="badge badge-neutral" style="text-decoration:none;border:1px solid var(--border-strong)">🧮 Cotizar diseño →</a>
+        <span class="badge badge-neutral">Catálogo + cotizador integrado</span>
       </div>
     </header>
 
     <!-- Main Form -->
     <div id="booking-flow">
-      <!-- Step 1: Design -->
+      <!-- Step 1: Design OR Quote Calculator -->
       <section class="bk-card" aria-labelledby="step1-title">
         <div class="bk-step-head">
           <span class="bk-step-num">1</span>
           <div>
-            <h2 id="step1-title" class="bk-step-title">Elige tu diseño</h2>
-            <p class="bk-step-sub">Toca una opción del catálogo o pide un diseño personalizado</p>
+            <h2 id="step1-title" class="bk-step-title">Elige o cotiza tu diseño</h2>
+            <p class="bk-step-sub">Escoge una foto del catálogo o arma tu precio según técnica, detalles y pedrería</p>
           </div>
         </div>
-        <div id="bk-designs-grid" class="bk-designs-grid"></div>
+
+        <div class="bk-mode-tabs" role="tablist" aria-label="Cómo elegir tu diseño">
+          <button id="tab-catalog" class="bk-mode-tab active" type="button" role="tab" aria-selected="true">Del catálogo</button>
+          <button id="tab-quote" class="bk-mode-tab" type="button" role="tab" aria-selected="false">Cotizar mi diseño</button>
+        </div>
+
+        <div id="bk-panel-catalog">
+          <div id="bk-designs-grid" class="bk-designs-grid"></div>
+        </div>
+
+        <div id="bk-panel-quote" hidden>
+          <div id="client-cotizador-mount"></div>
+        </div>
       </section>
 
       <!-- Step 2: Shape, length & colors -->
@@ -58,7 +70,7 @@
           <div id="bk-shapes" class="filter-pills bk-wrap-pills"></div>
         </div>
 
-        <div class="field" style="margin-bottom:12px">
+        <div id="bk-length-field" class="field" style="margin-bottom:12px">
           <span class="field-label">Largo</span>
           <div id="bk-lengths" class="filter-pills bk-wrap-pills"></div>
         </div>
@@ -159,7 +171,8 @@
 
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
-  <script src="./data.js"></script>
+  <script src="./data.js?v=6"></script>
+  <script src="./cotizador.js?v=6"></script>
   <script>
     (() => {
       "use strict";
@@ -196,7 +209,7 @@
         setTimeout(() => { el.style.opacity = "0"; setTimeout(() => el.remove(), 250); }, 2200);
       };
 
-      // Build upcoming open days (next 10 non-Sunday days)
+      // Upcoming open days (next 10 non-Sunday days)
       const openDays = [];
       let offset = 0;
       while (openDays.length < 10 && offset < 21) {
@@ -216,31 +229,14 @@
       const designs = state.designs.length ? state.designs : createDemoState().designs;
       const polishes = state.polishes.length ? state.polishes : createDemoState().polishes;
 
+      let step1Mode = "catalog"; // "catalog" | "quote"
       let selectedDesignId = designs[0]?.id || "custom";
       let selectedShape = NAIL_SHAPES[0];
       let selectedLength = NAIL_LENGTHS[1];
       let selectedPolishIds = new Set(designs[0]?.polishIds || []);
       let selectedDate = openDays[1]?.iso || openDays[0]?.iso;
       let selectedTime = "10:30";
-      let pendingQuote = null;
-
-      if (new URLSearchParams(window.location.search).get("from") === "cotizador") {
-        try {
-          const rawQ = localStorage.getItem("vicky_nails_pending_quote_v1");
-          if (rawQ) {
-            pendingQuote = JSON.parse(rawQ);
-            selectedDesignId = "custom";
-            selectedPolishIds = new Set();
-            if (pendingQuote.length && NAIL_LENGTHS.includes(pendingQuote.length)) {
-              selectedLength = pendingQuote.length;
-            }
-            if (pendingQuote.summary) {
-              document.getElementById("bk-notes").value = `Cotización: ${pendingQuote.summary}`;
-            }
-            toast(`Cotización cargada (${money(pendingQuote.price)})`);
-          }
-        } catch {}
-      }
+      let liveQuote = null;
 
       function getSelectedDesign() {
         if (selectedDesignId === "custom") return null;
@@ -259,6 +255,22 @@
         );
       }
 
+      function setMode(mode) {
+        step1Mode = mode;
+        const isQuote = mode === "quote";
+        document.getElementById("tab-catalog").classList.toggle("active", !isQuote);
+        document.getElementById("tab-catalog").setAttribute("aria-selected", String(!isQuote));
+        document.getElementById("tab-quote").classList.toggle("active", isQuote);
+        document.getElementById("tab-quote").setAttribute("aria-selected", String(isQuote));
+        document.getElementById("bk-panel-catalog").hidden = isQuote;
+        document.getElementById("bk-panel-quote").hidden = !isQuote;
+        document.getElementById("bk-length-field").hidden = isQuote;
+        if (isQuote && liveQuote && NAIL_LENGTHS.includes(liveQuote.len.label)) {
+          selectedLength = liveQuote.len.label;
+        }
+        renderSummary();
+      }
+
       function renderDesigns() {
         const grid = document.getElementById("bk-designs-grid");
         grid.innerHTML = designs.map((d) => `
@@ -275,12 +287,12 @@
         `).join("") + `
           <button type="button" class="bk-design-opt bk-design-custom ${selectedDesignId === "custom" ? "selected" : ""}" data-design="custom">
             <div class="bk-custom-box">
-              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
-              <span>Personalizado</span>
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="10" y2="11"/><line x1="14" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="10" y2="15"/><line x1="14" y1="15" x2="16" y2="15"/></svg>
+              <span>Cotizar diseño</span>
             </div>
             <div class="bk-design-meta">
-              <strong>Otro diseño</strong>
-              <span>A cotizar</span>
+              <strong>Personalizado</strong>
+              <span>Calcula tu precio</span>
             </div>
           </button>
         `;
@@ -335,11 +347,16 @@
       }
 
       function renderSummary() {
+        if (step1Mode === "quote" && liveQuote) {
+          document.getElementById("bk-summary-design").textContent = liveQuote.designName;
+          document.getElementById("bk-summary-when").textContent = `${formatPrettyDate(selectedDate)} · ${selectedTime} · ${selectedShape} ${liveQuote.len.label} · ~${liveQuote.mins} min`;
+          document.getElementById("bk-summary-price").textContent = money(liveQuote.total);
+          return;
+        }
         const d = getSelectedDesign();
-        const isQuoted = !d && pendingQuote;
-        document.getElementById("bk-summary-design").textContent = d ? d.name : (isQuoted ? pendingQuote.designName : "Diseño personalizado");
+        document.getElementById("bk-summary-design").textContent = d ? d.name : "Diseño personalizado";
         document.getElementById("bk-summary-when").textContent = `${formatPrettyDate(selectedDate)} · ${selectedTime} · ${selectedShape} ${selectedLength}`;
-        document.getElementById("bk-summary-price").textContent = d ? money(d.price) : (isQuoted ? money(pendingQuote.price) : "A cotizar");
+        document.getElementById("bk-summary-price").textContent = d ? money(d.price) : "A cotizar";
       }
 
       function renderAll() {
@@ -349,10 +366,35 @@
         renderSummary();
       }
 
+      // Mount embedded cotizador inside Step 1 (no separate page!)
+      if (window.VickyCotizador) {
+        window.VickyCotizador.mount(document.getElementById("client-cotizador-mount"), {
+          getStudio: () => state.studio,
+          editablePrices: false,
+          showActions: false,
+          onNotify: toast,
+          onChange: (q) => {
+            liveQuote = q;
+            if (step1Mode === "quote") {
+              if (NAIL_LENGTHS.includes(q.len.label)) selectedLength = q.len.label;
+              renderSummary();
+            }
+          }
+        });
+      }
+
+      // Mode tabs
+      document.getElementById("tab-catalog").addEventListener("click", () => setMode("catalog"));
+      document.getElementById("tab-quote").addEventListener("click", () => setMode("quote"));
+
       // Event wiring
       document.getElementById("bk-designs-grid").addEventListener("click", (e) => {
         const btn = e.target.closest("[data-design]");
         if (!btn) return;
+        if (btn.dataset.design === "custom") {
+          setMode("quote");
+          return;
+        }
         selectedDesignId = btn.dataset.design;
         const d = getSelectedDesign();
         if (d && d.polishIds?.length) {
@@ -413,12 +455,17 @@
         }
         const phone = document.getElementById("bk-phone").value.trim();
         const allergies = document.getElementById("bk-allergies").value.trim();
-        const notes = document.getElementById("bk-notes").value.trim();
-        const design = getSelectedDesign();
+        const extraNotes = document.getElementById("bk-notes").value.trim();
         const colorIds = Array.from(selectedPolishIds);
         const colorNames = polishes.filter((p) => colorIds.includes(p.id)).map((p) => p.name);
-        const designLabel = design ? design.name : (pendingQuote ? pendingQuote.designName : "Diseño personalizado");
-        const priceVal = design ? Number(design.price || 0) : (pendingQuote ? Number(pendingQuote.price || 0) : 0);
+
+        const usingQuote = step1Mode === "quote" && liveQuote;
+        const design = usingQuote ? null : getSelectedDesign();
+        const designLabel = usingQuote ? liveQuote.designName : (design ? design.name : "Diseño personalizado");
+        const priceVal = usingQuote ? Number(liveQuote.total || 0) : (design ? Number(design.price || 0) : 0);
+        const effectiveLength = usingQuote ? liveQuote.len.label : selectedLength;
+        const quoteText = usingQuote ? `Cotización: ${liveQuote.summary}` : "";
+        const combinedNotes = [quoteText, extraNotes].filter(Boolean).join(" | ");
 
         // Build WhatsApp message
         const lines = [
@@ -426,10 +473,11 @@
           ``,
           `📅 *Día:* ${formatPrettyDate(selectedDate)} a las ${selectedTime}`,
           `✨ *Diseño:* ${designLabel}${priceVal > 0 ? ` (${money(priceVal)})` : ""}`,
-          `💎 *Forma y largo:* ${selectedShape} · ${selectedLength}`,
+          `💎 *Forma y largo:* ${selectedShape} · ${effectiveLength}`,
+          usingQuote ? `🧮 *Desglose:* ${liveQuote.summary}` : null,
           colorNames.length ? `🎨 *Colores:* ${colorNames.join(", ")}` : null,
           allergies ? `⚠️ *Alergias / cuidado:* ${allergies}` : null,
-          notes ? `📝 *Notas:* ${notes}` : null,
+          extraNotes ? `📝 *Notas:* ${extraNotes}` : null,
           phone ? `📱 *Mi WhatsApp:* ${phone}` : null,
           ``,
           `¿Tienes disponibilidad en ese horario?`
@@ -437,7 +485,7 @@
 
         const waUrl = `https://wa.me/?text=${encodeURIComponent(lines.join("\n"))}`;
 
-        // Save to localStorage for seamless single-device demo!
+        // Save to localStorage for seamless single-device demo
         let client = state.clients.find((c) => c.name.toLowerCase() === name.toLowerCase());
         if (!client) {
           client = {
@@ -445,8 +493,8 @@
             name,
             phone: phone.replace(/[^\d]/g, ""),
             shape: selectedShape,
-            length: selectedLength,
-            serviceType: "Semipermanente",
+            length: effectiveLength,
+            serviceType: usingQuote ? liveQuote.base.label : "Semipermanente",
             retouchDays: Number(state.studio.defaultRetouchDays || 21),
             lastVisit: "",
             nextRetouch: selectedDate,
@@ -454,7 +502,7 @@
             polishIds: colorIds,
             favoriteDesignId: design ? design.id : "",
             stamps: 0,
-            notes,
+            notes: combinedNotes,
             history: []
           };
           state.clients.push(client);
@@ -475,20 +523,21 @@
           polishIds: colorIds,
           price: priceVal,
           status: "scheduled",
-          notes: notes || (allergies ? `Alergia: ${allergies}` : "Reservada desde página pública")
+          notes: combinedNotes || (allergies ? `Alergia: ${allergies}` : "Reservada desde página pública")
         });
         saveState(state);
 
-        // Show done screen
+        // Confirmation screen
         document.getElementById("booking-flow").hidden = true;
         const doneEl = document.getElementById("booking-done");
         doneEl.hidden = false;
         document.getElementById("bk-done-text").textContent =
           `¡Gracias, ${name}! Envía tu mensaje por WhatsApp para que ${studioName} te confirme el horario.`;
         document.getElementById("bk-done-summary").innerHTML = `
-          <div><strong>Diseño:</strong> ${esc(designLabel)}${design ? ` (${esc(money(design.price))})` : ""}</div>
+          <div><strong>Diseño:</strong> ${esc(designLabel)}${priceVal > 0 ? ` (${esc(money(priceVal))})` : ""}</div>
           <div><strong>Fecha:</strong> ${esc(formatPrettyDate(selectedDate))} · ${esc(selectedTime)}</div>
-          <div><strong>Uñas:</strong> ${esc(selectedShape)} · ${esc(selectedLength)}</div>
+          <div><strong>Uñas:</strong> ${esc(selectedShape)} · ${esc(effectiveLength)}</div>
+          ${usingQuote ? `<div><strong>Desglose:</strong> ${esc(liveQuote.summary)}</div>` : ""}
           ${colorNames.length ? `<div><strong>Colores:</strong> ${esc(colorNames.join(", "))}</div>` : ""}
           ${allergies ? `<div><strong>Alergias:</strong> ${esc(allergies)}</div>` : ""}
         `;

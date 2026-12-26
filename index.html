@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Vicky Nails · Tu libreta de clientas</title>
-  <meta name="description" content="Libreta boutique para manicuristas: anota tus clientas, sus colores de esmalte, alergias, diseños y cuándo les toca retoque." />
+  <meta name="description" content="Libreta boutique para manicuristas: anota tus clientas, sus colores de esmalte, alergias, diseños, retoques y cotizador integrado." />
   <meta name="theme-color" content="#c45371" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="./styles.css?v=5" />
+  <link rel="stylesheet" href="./styles.css?v=6" />
 </head>
 <body>
   <div class="app-shell">
@@ -49,6 +49,10 @@
           <button class="nav-item" data-nav="disenos" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
             <span>Diseños</span>
+          </button>
+          <button class="nav-item" data-nav="cotizar" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="10" y2="11"/><line x1="14" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="10" y2="15"/><line x1="14" y1="15" x2="16" y2="15"/></svg>
+            <span>Cotizar</span>
           </button>
         </nav>
 
@@ -165,6 +169,17 @@
 
         <div id="designs-container" class="designs-grid"></div>
       </section>
+
+      <!-- VIEW: COTIZADOR INTEGRADO -->
+      <section id="view-cotizar" class="view" aria-label="Cotizador de uñas">
+        <div class="view-header">
+          <div>
+            <h2 class="editorial-title">Cotizador</h2>
+            <p class="view-subtitle">Calcula al instante según técnica, largo, detalles y pedrería.</p>
+          </div>
+        </div>
+        <div id="owner-cotizador-mount"></div>
+      </section>
     </main>
 
     <!-- Floating Action Button (Mobile) -->
@@ -192,6 +207,10 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
         <span>Diseños</span>
       </button>
+      <button class="nav-item" data-nav="cotizar" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="10" y2="11"/><line x1="14" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="10" y2="15"/><line x1="14" y1="15" x2="16" y2="15"/></svg>
+        <span>Cotizar</span>
+      </button>
     </nav>
   </div>
 
@@ -216,7 +235,8 @@
   <!-- Hidden file inputs -->
   <input id="backup-file-input" type="file" accept=".json,application/json" hidden />
 
-  <script src="./data.js"></script>
-  <script src="./app.js"></script>
+  <script src="./data.js?v=6"></script>
+  <script src="./cotizador.js?v=6"></script>
+  <script src="./app.js?v=6"></script>
 </body>
 </html>

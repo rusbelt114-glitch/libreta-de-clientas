@@ -267,6 +267,8 @@
 
   /* ---------- Navigation ---------- */
 
+  let ownerCotizador = null;
+
   function switchTab(tab) {
     currentTab = tab;
     document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === `view-${tab}`));
@@ -277,16 +279,18 @@
       inicio: "Nueva cita",
       clientas: "Nueva clienta",
       esmaltes: "Nuevo esmalte",
-      disenos: "Nuevo diseño"
+      disenos: "Nuevo diseño",
+      cotizar: "Nueva cita"
     };
     const ctaLabel = document.getElementById("desktop-cta-label");
     if (ctaLabel) ctaLabel.textContent = labels[tab] || "Agregar";
+    if (tab === "cotizar" && ownerCotizador) ownerCotizador.refresh();
     window.scrollTo({ top: 0, behavior: "smooth" });
     renderAll();
   }
 
   function handleAddCTA() {
-    if (currentTab === "inicio") openAppointmentModal();
+    if (currentTab === "inicio" || currentTab === "cotizar") openAppointmentModal();
     else if (currentTab === "clientas") openClientModal();
     else if (currentTab === "esmaltes") openPolishModal();
     else if (currentTab === "disenos") openDesignModal();
@@ -595,19 +599,7 @@
           </div>
           <div>
             <span class="notebook-title">Página para tus clientas (Reservar)</span>
-            <span class="notebook-desc">Muestra cómo tus clientas eligen diseño, día y hora solas</span>
-          </div>
-        </div>
-        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
-      </button>
-      <button class="notebook-row" type="button" id="tool-quote-link">
-        <div class="notebook-row-left">
-          <div class="notebook-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="10" y2="11"/><line x1="14" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="10" y2="15"/><line x1="14" y1="15" x2="16" y2="15"/></svg>
-          </div>
-          <div>
-            <span class="notebook-title">Cotizador de uñas</span>
-            <span class="notebook-desc">Calcula precio según técnica, largo, detalles y pedrería</span>
+            <span class="notebook-desc">Incluye catálogo y cotizador integrado para tus clientas</span>
           </div>
         </div>
         <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
@@ -688,37 +680,6 @@
               toast("Link copiado al portapapeles");
             } catch {
               body.querySelector("#bk-share-input").select();
-              document.execCommand("copy");
-              toast("Link copiado");
-            }
-          });
-        }
-      });
-    });
-    toolsEl.querySelector("#tool-quote-link").addEventListener("click", () => {
-      const quoteUrl = new URL("./cotizador.html", window.location.href).href;
-      openModal({
-        title: "Cotizador de uñas",
-        bodyHTML: `
-          <p style="font-size:0.86rem;color:var(--text-muted);margin:0 0 12px">
-            Úsalo tú o compártelo con tus clientas para calcular un precio estimado según la técnica, el largo, los detalles y la pedrería.
-          </p>
-          <input class="input" type="text" readonly value="${esc(quoteUrl)}" id="qt-share-input" style="font-size:0.8rem" />
-          <p style="font-size:0.74rem;color:var(--text-soft);margin:10px 0 0">
-            Dentro del cotizador puedes tocar <strong>Ajustar precios (dueña)</strong> para cambiar cualquier tarifa.
-          </p>
-        `,
-        footerHTML: `
-          <button class="btn btn-outline" style="flex:1" type="button" id="qt-share-copy">Copiar link</button>
-          <a class="btn btn-primary" style="flex:1" href="./cotizador.html">Abrir cotizador</a>
-        `,
-        onMount: (body, footer) => {
-          footer.querySelector("#qt-share-copy").addEventListener("click", async () => {
-            try {
-              await navigator.clipboard.writeText(quoteUrl);
-              toast("Link del cotizador copiado");
-            } catch {
-              body.querySelector("#qt-share-input").select();
               document.execCommand("copy");
               toast("Link copiado");
             }
@@ -1326,15 +1287,22 @@
 
   /* ---------- Appointment Create / Edit Modal ---------- */
 
-  function openAppointmentModal({ appointmentId = null, clientId = null, designId = null } = {}) {
+  function openAppointmentModal({ appointmentId = null, clientId = null, designId = null, quote = null } = {}) {
     const existing = appointmentId ? state.appointments.find((a) => a.id === appointmentId) : null;
     const preClient = existing ? getClient(existing.clientId) : (clientId ? getClient(clientId) : state.clients[0] || null);
-    const preDesign = existing
-      ? getDesign(existing.designId)
-      : (designId ? getDesign(designId) : (preClient ? getDesign(preClient.favoriteDesignId) : null));
-    const initialPolishes = existing?.polishIds?.length
-      ? existing.polishIds
-      : (preDesign?.polishIds?.length ? preDesign.polishIds : (preClient?.polishIds || []));
+    const preDesign = quote
+      ? null
+      : (existing
+        ? getDesign(existing.designId)
+        : (designId ? getDesign(designId) : (preClient ? getDesign(preClient.favoriteDesignId) : null)));
+    const initialPolishes = quote
+      ? []
+      : (existing?.polishIds?.length
+        ? existing.polishIds
+        : (preDesign?.polishIds?.length ? preDesign.polishIds : (preClient?.polishIds || [])));
+    const initialPrice = existing?.price ?? quote?.price ?? preDesign?.price ?? 25;
+    const initialName = existing?.designName || quote?.designName || preDesign?.name || "";
+    const initialNotes = existing?.notes || (quote?.summary ? `Cotización: ${quote.summary}` : "");
 
     openModal({
       title: existing ? "Cambiar cita" : "Nueva cita",
@@ -1375,13 +1343,13 @@
             </div>
             <div class="field">
               <label for="af-price">Precio</label>
-              <input id="af-price" class="input" type="number" step="0.01" min="0" value="${esc(existing?.price ?? preDesign?.price ?? 25)}" />
+              <input id="af-price" class="input" type="number" step="0.01" min="0" value="${esc(initialPrice)}" />
             </div>
           </div>
 
           <div class="field">
             <label for="af-dname">Descripción / servicio</label>
-            <input id="af-dname" class="input" type="text" placeholder="Ej: Retoque francés almendra" value="${esc(existing?.designName || preDesign?.name || "")}" />
+            <input id="af-dname" class="input" type="text" placeholder="Ej: Retoque francés almendra" value="${esc(initialName)}" />
           </div>
 
           <div class="field">
@@ -1391,7 +1359,7 @@
 
           <div class="field">
             <label for="af-notes">Notas</label>
-            <textarea id="af-notes" class="textarea" placeholder="Ej: Traer uña rota, base sin HEMA...">${esc(existing?.notes || "")}</textarea>
+            <textarea id="af-notes" class="textarea" placeholder="Ej: Traer uña rota, base sin HEMA...">${esc(initialNotes)}</textarea>
           </div>
         </form>
       `,
@@ -2240,6 +2208,27 @@
 
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
+
+  // Mount integrated quote calculator
+  if (window.VickyCotizador) {
+    ownerCotizador = window.VickyCotizador.mount(
+      document.getElementById("owner-cotizador-mount"),
+      {
+        getStudio: () => state.studio,
+        editablePrices: true,
+        showActions: true,
+        ctaLabel: "Agendar con este precio",
+        onNotify: toast,
+        onUseQuote: (q) => openAppointmentModal({
+          quote: {
+            designName: q.designName,
+            price: q.total,
+            summary: q.summary
+          }
+        })
+      }
+    );
   }
 
   // Initial render
