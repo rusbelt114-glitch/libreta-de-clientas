@@ -1,4 +1,4 @@
-const CACHE_NAME = "libreta-clientas-v2";
+const CACHE_NAME = "libreta-clientas-v3";
 const ASSETS_TO_CACHE = [
   "./",
   "./index.html",

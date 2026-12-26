@@ -384,7 +384,7 @@ function createDemoState() {
     version: 1,
     hasDemoData: true,
     studio: {
-      name: "Valen Nails",
+      name: "Vicky Nails",
       subtitle: "Tu libreta de clientas",
       avatar: "./assets/studio-avatar.jpg",
       currency: "$",
@@ -404,7 +404,7 @@ function createEmptyState(existingStudio) {
     version: 1,
     hasDemoData: false,
     studio: existingStudio || {
-      name: "Mi Estudio Nails",
+      name: "Vicky Nails",
       subtitle: "Tu libreta de clientas",
       avatar: "./assets/studio-avatar.jpg",
       currency: "$",
@@ -425,10 +425,14 @@ function loadState() {
     if (!raw) return createDemoState();
     const parsed = JSON.parse(raw);
     if (!parsed || typeof parsed !== "object") return createDemoState();
+    const mergedStudio = { ...createDemoState().studio, ...(parsed.studio || {}) };
+    if (mergedStudio.name === "Valen Nails") {
+      mergedStudio.name = "Vicky Nails";
+    }
     return {
       ...createDemoState(),
       ...parsed,
-      studio: { ...createDemoState().studio, ...(parsed.studio || {}) },
+      studio: mergedStudio,
       clients: Array.isArray(parsed.clients) ? parsed.clients : [],
       polishes: Array.isArray(parsed.polishes) ? parsed.polishes : [],
       designs: Array.isArray(parsed.designs) ? parsed.designs : [],

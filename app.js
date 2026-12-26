@@ -296,10 +296,10 @@
 
   function renderHeader() {
     const { name, subtitle, avatar } = state.studio;
-    document.getElementById("header-studio-name").textContent = name || "Mi Estudio Nails";
+    document.getElementById("header-studio-name").textContent = name || "Vicky Nails";
     document.getElementById("header-studio-sub").textContent = subtitle || "Tu libreta de clientas";
     document.getElementById("header-avatar").src = avatar || "./assets/studio-avatar.jpg";
-    document.title = `${name || "Mi Estudio Nails"} · Tu libreta de clientas`;
+    document.title = `${name || "Vicky Nails"} · Tu libreta de clientas`;
 
     const demoSlot = document.getElementById("demo-banner-slot");
     if (state.hasDemoData) {
@@ -1889,7 +1889,7 @@
         footer.querySelector("#sf-backup").addEventListener("click", openBackupModal);
         body.querySelector("#studio-form").addEventListener("submit", (e) => {
           e.preventDefault();
-          state.studio.name = body.querySelector("#sf-name").value.trim() || "Mi Estudio Nails";
+          state.studio.name = body.querySelector("#sf-name").value.trim() || "Vicky Nails";
           state.studio.subtitle = body.querySelector("#sf-sub").value.trim() || "Tu libreta de clientas";
           state.studio.currency = body.querySelector("#sf-currency").value;
           state.studio.defaultRetouchDays = Number(body.querySelector("#sf-days").value || 21);

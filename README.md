@@ -1,4 +1,4 @@
-# Valen Nails · Tu libreta de clientas
+# Vicky Nails · Tu libreta de clientas
 
 App web (instalable como PWA en el celular) pensada para manicuristas y estudios de uñas: anota tus clientas, sus colores de esmalte, alergias, diseños y cuándo les toca retoque.
 
