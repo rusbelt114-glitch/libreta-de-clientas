@@ -2,8 +2,8 @@
 
 App web (instalable como PWA en el celular) pensada para manicuristas y estudios de uñas: anota tus clientas, sus colores de esmalte, alergias, diseños y cuándo les toca retoque.
 
-- **Libreta de la dueña (con pestaña *Cotizar* integrada):** https://rusbelt114-glitch.github.io/libreta-de-clientas/
-- **Página para clientas (Reservar + *Cotizar mi diseño* integrado):** https://rusbelt114-glitch.github.io/libreta-de-clientas/reservar.html
+- **Libreta de la dueña (con cotizador detallado en pestaña *Cotizar*):** https://rusbelt114-glitch.github.io/libreta-de-clientas/
+- **Página para clientas (Reservar + estimador simple por rangos):** https://rusbelt114-glitch.github.io/libreta-de-clientas/reservar.html
 
 ## Funciones principales
 
