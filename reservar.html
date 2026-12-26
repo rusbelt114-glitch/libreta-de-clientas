@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="./styles.css?v=4" />
+  <link rel="stylesheet" href="./styles.css?v=5" />
 </head>
 <body class="booking-body">
   <main class="booking-wrap">
@@ -25,7 +25,7 @@
       <p class="booking-tagline">Elige tu diseño, tus colores y reserva tu próxima cita en menos de un minuto.</p>
       <div class="booking-chips">
         <span class="badge badge-accent">Lun – Sáb · 9:00 a 18:00</span>
-        <span class="badge badge-neutral">Vista previa para clientas</span>
+        <a href="./cotizador.html" class="badge badge-neutral" style="text-decoration:none;border:1px solid var(--border-strong)">🧮 Cotizar diseño →</a>
       </div>
     </header>
 
@@ -222,6 +222,25 @@
       let selectedPolishIds = new Set(designs[0]?.polishIds || []);
       let selectedDate = openDays[1]?.iso || openDays[0]?.iso;
       let selectedTime = "10:30";
+      let pendingQuote = null;
+
+      if (new URLSearchParams(window.location.search).get("from") === "cotizador") {
+        try {
+          const rawQ = localStorage.getItem("vicky_nails_pending_quote_v1");
+          if (rawQ) {
+            pendingQuote = JSON.parse(rawQ);
+            selectedDesignId = "custom";
+            selectedPolishIds = new Set();
+            if (pendingQuote.length && NAIL_LENGTHS.includes(pendingQuote.length)) {
+              selectedLength = pendingQuote.length;
+            }
+            if (pendingQuote.summary) {
+              document.getElementById("bk-notes").value = `Cotización: ${pendingQuote.summary}`;
+            }
+            toast(`Cotización cargada (${money(pendingQuote.price)})`);
+          }
+        } catch {}
+      }
 
       function getSelectedDesign() {
         if (selectedDesignId === "custom") return null;
@@ -317,9 +336,10 @@
 
       function renderSummary() {
         const d = getSelectedDesign();
-        document.getElementById("bk-summary-design").textContent = d ? d.name : "Diseño personalizado";
+        const isQuoted = !d && pendingQuote;
+        document.getElementById("bk-summary-design").textContent = d ? d.name : (isQuoted ? pendingQuote.designName : "Diseño personalizado");
         document.getElementById("bk-summary-when").textContent = `${formatPrettyDate(selectedDate)} · ${selectedTime} · ${selectedShape} ${selectedLength}`;
-        document.getElementById("bk-summary-price").textContent = d ? money(d.price) : "A cotizar";
+        document.getElementById("bk-summary-price").textContent = d ? money(d.price) : (isQuoted ? money(pendingQuote.price) : "A cotizar");
       }
 
       function renderAll() {
@@ -397,15 +417,15 @@
         const design = getSelectedDesign();
         const colorIds = Array.from(selectedPolishIds);
         const colorNames = polishes.filter((p) => colorIds.includes(p.id)).map((p) => p.name);
-        const designLabel = design ? design.name : "Diseño personalizado";
-        const priceVal = design ? Number(design.price || 0) : 0;
+        const designLabel = design ? design.name : (pendingQuote ? pendingQuote.designName : "Diseño personalizado");
+        const priceVal = design ? Number(design.price || 0) : (pendingQuote ? Number(pendingQuote.price || 0) : 0);
 
         // Build WhatsApp message
         const lines = [
           `¡Hola! Soy *${name}* y me gustaría agendar una cita en *${studioName}* 💅`,
           ``,
           `📅 *Día:* ${formatPrettyDate(selectedDate)} a las ${selectedTime}`,
-          `✨ *Diseño:* ${designLabel}${design ? ` (${money(design.price)})` : ""}`,
+          `✨ *Diseño:* ${designLabel}${priceVal > 0 ? ` (${money(priceVal)})` : ""}`,
           `💎 *Forma y largo:* ${selectedShape} · ${selectedLength}`,
           colorNames.length ? `🎨 *Colores:* ${colorNames.join(", ")}` : null,
           allergies ? `⚠️ *Alergias / cuidado:* ${allergies}` : null,

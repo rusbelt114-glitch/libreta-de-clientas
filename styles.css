@@ -2476,3 +2476,293 @@ textarea:focus-visible {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+/* ==========================================================================
+   Quote Calculator (cotizador.html)
+   ========================================================================== */
+
+.qt-options-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.qt-stones-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.qt-opt {
+  text-align: left;
+  width: 100%;
+  min-width: 0;
+  padding: 11px 13px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border);
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.qt-opt:hover {
+  border-color: var(--border-strong);
+}
+
+.qt-opt.selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 2px rgba(196, 83, 113, 0.12);
+}
+
+.qt-opt-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.qt-opt-top strong {
+  font-size: 0.88rem;
+  color: var(--text);
+}
+
+.qt-opt-price {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--accent);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.qt-opt-desc {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  line-height: 1.25;
+}
+
+.qt-pill-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.qt-len-btn {
+  padding: 10px 6px;
+  border-radius: 13px;
+  border: 1.5px solid var(--border);
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  transition: all 0.15s ease;
+}
+
+.qt-len-btn strong {
+  font-size: 0.84rem;
+  color: var(--text);
+}
+
+.qt-len-btn span {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.qt-len-btn.selected {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.qt-len-btn.selected strong,
+.qt-len-btn.selected span {
+  color: #fff;
+}
+
+.qt-stepper-row {
+  margin-top: 10px;
+  padding: 11px 13px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border);
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.qt-stepper-row strong {
+  display: block;
+  font-size: 0.88rem;
+}
+
+.qt-stepper-sub {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.qt-stepper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.qt-stepper button {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 1.1rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qt-stepper span {
+  min-width: 18px;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.qt-breakdown-card {
+  background: linear-gradient(180deg, #fff 0%, #fff7f9 100%);
+  border-color: #f0d7df;
+}
+
+.qt-breakdown-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.qt-breakdown-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-bottom: 12px;
+  border-bottom: 1px dashed var(--border-strong);
+}
+
+.qt-breakdown-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.qt-breakdown-item strong {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.qt-total-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 12px;
+}
+
+.qt-total-label {
+  display: block;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.qt-time-est {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.qt-total-value {
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1;
+}
+
+.qt-disclaimer {
+  margin: 10px 0 0;
+  font-size: 0.72rem;
+  color: var(--text-soft);
+}
+
+.qt-cta-row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px;
+}
+
+.qt-footer-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.quote-editor {
+  border-color: var(--accent);
+  background: #fff9fb;
+}
+
+.quote-editor-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.quote-editor-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 7px;
+  max-height: 280px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.quote-price-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.8rem;
+  color: var(--text);
+}
+
+.quote-price-input {
+  width: 86px;
+  padding: 6px 9px;
+  font-size: 0.84rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 560px) {
+  .qt-options-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .qt-stones-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .quote-editor-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 14px;
+  }
+}

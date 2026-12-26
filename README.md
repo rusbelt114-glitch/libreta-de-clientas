@@ -4,6 +4,7 @@ App web (instalable como PWA en el celular) pensada para manicuristas y estudios
 
 - **Libreta de la dueña:** https://rusbelt114-glitch.github.io/libreta-de-clientas/
 - **Página para clientas (Reservar):** https://rusbelt114-glitch.github.io/libreta-de-clientas/reservar.html
+- **Cotizador de uñas:** https://rusbelt114-glitch.github.io/libreta-de-clientas/cotizador.html
 
 ## Funciones principales
 

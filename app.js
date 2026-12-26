@@ -600,6 +600,18 @@
         </div>
         <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
       </button>
+      <button class="notebook-row" type="button" id="tool-quote-link">
+        <div class="notebook-row-left">
+          <div class="notebook-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="10" y2="11"/><line x1="14" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="10" y2="15"/><line x1="14" y1="15" x2="16" y2="15"/></svg>
+          </div>
+          <div>
+            <span class="notebook-title">Cotizador de uñas</span>
+            <span class="notebook-desc">Calcula precio según técnica, largo, detalles y pedrería</span>
+          </div>
+        </div>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
       <button class="notebook-row" type="button" id="tool-studio">
         <div class="notebook-row-left">
           <div class="notebook-icon">
@@ -676,6 +688,37 @@
               toast("Link copiado al portapapeles");
             } catch {
               body.querySelector("#bk-share-input").select();
+              document.execCommand("copy");
+              toast("Link copiado");
+            }
+          });
+        }
+      });
+    });
+    toolsEl.querySelector("#tool-quote-link").addEventListener("click", () => {
+      const quoteUrl = new URL("./cotizador.html", window.location.href).href;
+      openModal({
+        title: "Cotizador de uñas",
+        bodyHTML: `
+          <p style="font-size:0.86rem;color:var(--text-muted);margin:0 0 12px">
+            Úsalo tú o compártelo con tus clientas para calcular un precio estimado según la técnica, el largo, los detalles y la pedrería.
+          </p>
+          <input class="input" type="text" readonly value="${esc(quoteUrl)}" id="qt-share-input" style="font-size:0.8rem" />
+          <p style="font-size:0.74rem;color:var(--text-soft);margin:10px 0 0">
+            Dentro del cotizador puedes tocar <strong>Ajustar precios (dueña)</strong> para cambiar cualquier tarifa.
+          </p>
+        `,
+        footerHTML: `
+          <button class="btn btn-outline" style="flex:1" type="button" id="qt-share-copy">Copiar link</button>
+          <a class="btn btn-primary" style="flex:1" href="./cotizador.html">Abrir cotizador</a>
+        `,
+        onMount: (body, footer) => {
+          footer.querySelector("#qt-share-copy").addEventListener("click", async () => {
+            try {
+              await navigator.clipboard.writeText(quoteUrl);
+              toast("Link del cotizador copiado");
+            } catch {
+              body.querySelector("#qt-share-input").select();
               document.execCommand("copy");
               toast("Link copiado");
             }
