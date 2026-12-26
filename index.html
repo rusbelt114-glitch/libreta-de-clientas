@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Valen Nails · Tu libreta de clientas</title>
+  <meta name="description" content="Libreta boutique para manicuristas: anota tus clientas, sus colores de esmalte, alergias, diseños y cuándo les toca retoque." />
+  <meta name="theme-color" content="#c45371" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Mis Clientas" />
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png" />
+  <link rel="apple-touch-icon" href="./assets/icon-192.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./styles.css?v=2" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="header-inner">
+        <button id="btn-studio-profile" class="brand-btn" type="button" title="Editar datos de mi estudio">
+          <img id="header-avatar" class="brand-avatar" src="./assets/studio-avatar.jpg" alt="Logo del estudio" />
+          <div class="brand-text">
+            <span id="header-studio-name" class="brand-name">Valen Nails</span>
+            <span id="header-studio-sub" class="brand-sub">Tu libreta de clientas</span>
+          </div>
+        </button>
+
+        <nav class="desktop-nav" aria-label="Navegación principal">
+          <button class="nav-item active" data-nav="inicio" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V19a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
+            <span>Inicio</span>
+          </button>
+          <button class="nav-item" data-nav="clientas" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>Clientas</span>
+          </button>
+          <button class="nav-item" data-nav="esmaltes" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="7" rx="1"/><path d="M7 11a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v8a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3z"/></svg>
+            <span>Esmaltes</span>
+          </button>
+          <button class="nav-item" data-nav="disenos" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+            <span>Diseños</span>
+          </button>
+        </nav>
+
+        <div class="header-actions">
+          <button id="btn-desktop-add" class="btn btn-primary desktop-cta" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            <span id="desktop-cta-label">Nueva cita</span>
+          </button>
+          <button id="btn-header-settings" class="icon-btn" type="button" aria-label="Ajustes de mi estudio" title="Ajustes y respaldo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1Z"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Views -->
+    <main class="app-main">
+      <div id="demo-banner-slot"></div>
+
+      <!-- VIEW: INICIO (AGENDA Y RETOQUES) -->
+      <section id="view-inicio" class="view active" aria-label="Mi agenda">
+        <h1 class="sr-only">Tu libreta de clientas — Agenda y retoques</h1>
+        <div id="kpi-strip" class="kpi-strip"></div>
+        <div class="agenda-grid-wrap">
+          <div>
+            <div class="section-head">
+              <h2 class="section-title">Mi agenda</h2>
+              <span class="section-meta">próximos 7 días</span>
+            </div>
+            <div id="agenda-container"></div>
+            <div id="completed-section" class="completed-toggle"></div>
+          </div>
+
+          <div>
+            <div class="section-head">
+              <h2 class="section-title">Les toca retoque</h2>
+              <span class="section-meta">y no han agendado</span>
+            </div>
+            <div id="retouch-container"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: CLIENTAS -->
+      <section id="view-clientas" class="view" aria-label="Mis clientas">
+        <div class="view-header">
+          <div>
+            <h2 class="editorial-title">Mis clientas</h2>
+            <p class="view-subtitle">Forma de uña, colores, alergias y cuándo les toca retoque.</p>
+          </div>
+          <span id="clients-count" class="count-badge">0 clientas</span>
+        </div>
+
+        <div class="toolbar">
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="client-search" class="search-input" type="search" placeholder="Buscar clienta, color o alergia..." />
+            <button id="client-search-clear" class="search-clear" type="button" hidden aria-label="Limpiar búsqueda">×</button>
+          </div>
+          <div id="client-filters" class="filter-pills"></div>
+        </div>
+
+        <div id="clients-container" class="clients-list"></div>
+
+        <!-- Tu libreta tools panel -->
+        <div class="notebook-card" aria-label="Herramientas de tu libreta">
+          <div class="notebook-header">
+            <h3>Tu libreta</h3>
+          </div>
+          <div id="notebook-tools"></div>
+        </div>
+      </section>
+
+      <!-- VIEW: ESMALTES -->
+      <section id="view-esmaltes" class="view" aria-label="Mis esmaltes">
+        <div class="view-header">
+          <div>
+            <h2 class="editorial-title">Mis esmaltes</h2>
+            <p class="view-subtitle">Qué colores tienes y cuáles se acaban · toca uno para editarlo.</p>
+          </div>
+          <span id="polishes-count" class="count-badge">0 colores</span>
+        </div>
+
+        <div class="toolbar">
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="polish-search" class="search-input" type="search" placeholder="Buscar color, marca o número..." />
+            <button id="polish-search-clear" class="search-clear" type="button" hidden aria-label="Limpiar búsqueda">×</button>
+          </div>
+          <div id="polish-filters" class="filter-pills"></div>
+        </div>
+
+        <div id="polishes-container" class="polish-grid"></div>
+      </section>
+
+      <!-- VIEW: DISEÑOS -->
+      <section id="view-disenos" class="view" aria-label="Mis diseños">
+        <div class="view-header">
+          <div>
+            <h2 class="editorial-title">Mis diseños</h2>
+            <p class="view-subtitle">Tus trabajos para mostrárselos a la clienta.</p>
+          </div>
+          <span id="designs-count" class="count-badge">0 diseños</span>
+        </div>
+
+        <div class="toolbar">
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="design-search" class="search-input" type="search" placeholder="Buscar diseño o estilo..." />
+            <button id="design-search-clear" class="search-clear" type="button" hidden aria-label="Limpiar búsqueda">×</button>
+          </div>
+          <div id="design-filters" class="filter-pills"></div>
+        </div>
+
+        <div id="designs-container" class="designs-grid"></div>
+      </section>
+    </main>
+
+    <!-- Floating Action Button (Mobile) -->
+    <button id="fab-add" class="fab" type="button" aria-label="Agregar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+
+    <!-- Bottom Navigation (Mobile) -->
+    <nav class="bottom-nav" aria-label="Menú inferior">
+      <button class="nav-item active" data-nav="inicio" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V19a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
+        <span>Inicio</span>
+        <span id="nav-dot-inicio" class="nav-dot" hidden></span>
+      </button>
+      <button class="nav-item" data-nav="clientas" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>Clientas</span>
+      </button>
+      <button class="nav-item" data-nav="esmaltes" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="7" rx="1"/><path d="M7 11a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v8a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3z"/></svg>
+        <span>Esmaltes</span>
+        <span id="nav-dot-esmaltes" class="nav-dot" hidden></span>
+      </button>
+      <button class="nav-item" data-nav="disenos" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+        <span>Diseños</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Shared Modal / Bottom Sheet -->
+  <div id="modal-backdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-sheet">
+      <div class="modal-grab"></div>
+      <div class="modal-header">
+        <h3 id="modal-title" class="modal-title"></h3>
+        <button id="modal-close" class="modal-close" type="button" aria-label="Cerrar">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+      <div id="modal-footer" class="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- Toasts -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Hidden file inputs -->
+  <input id="backup-file-input" type="file" accept=".json,application/json" hidden />
+
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
