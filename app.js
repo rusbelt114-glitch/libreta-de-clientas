@@ -588,6 +588,18 @@
           </div>
           <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
         </button>` : ""}
+      <button class="notebook-row" type="button" id="tool-booking-link">
+        <div class="notebook-row-left">
+          <div class="notebook-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/></svg>
+          </div>
+          <div>
+            <span class="notebook-title">Página para tus clientas (Reservar)</span>
+            <span class="notebook-desc">Muestra cómo tus clientas eligen diseño, día y hora solas</span>
+          </div>
+        </div>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
       <button class="notebook-row" type="button" id="tool-studio">
         <div class="notebook-row-left">
           <div class="notebook-icon">
@@ -640,6 +652,37 @@
 
     const clearBtn = toolsEl.querySelector("#tool-clear-demo");
     if (clearBtn) clearBtn.addEventListener("click", confirmClearDemo);
+    toolsEl.querySelector("#tool-booking-link").addEventListener("click", () => {
+      const bookingUrl = new URL("./reservar.html", window.location.href).href;
+      openModal({
+        title: "Link para tus clientas",
+        bodyHTML: `
+          <p style="font-size:0.86rem;color:var(--text-muted);margin:0 0 12px">
+            Comparte este enlace en tu Instagram o WhatsApp para que tus clientas elijan diseño, forma, colores, día y hora y te envíen la solicitud lista.
+          </p>
+          <input class="input" type="text" readonly value="${esc(bookingUrl)}" id="bk-share-input" style="font-size:0.8rem" />
+          <p style="font-size:0.74rem;color:var(--text-soft);margin:10px 0 0">
+            Tip de demo: si la pruebas desde este mismo dispositivo, la cita también se agrega sola a tu agenda.
+          </p>
+        `,
+        footerHTML: `
+          <button class="btn btn-outline" style="flex:1" type="button" id="bk-share-copy">Copiar link</button>
+          <a class="btn btn-primary" style="flex:1" href="./reservar.html">Abrir vista clienta</a>
+        `,
+        onMount: (body, footer) => {
+          footer.querySelector("#bk-share-copy").addEventListener("click", async () => {
+            try {
+              await navigator.clipboard.writeText(bookingUrl);
+              toast("Link copiado al portapapeles");
+            } catch {
+              body.querySelector("#bk-share-input").select();
+              document.execCommand("copy");
+              toast("Link copiado");
+            }
+          });
+        }
+      });
+    });
     toolsEl.querySelector("#tool-studio").addEventListener("click", openStudioModal);
     toolsEl.querySelector("#tool-install").addEventListener("click", openInstallModal);
     toolsEl.querySelector("#tool-backup").addEventListener("click", openBackupModal);

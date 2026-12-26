@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Reservar cita · Vicky Nails</title>
+  <meta name="description" content="Elige tu diseño, colores, día y hora para agendar tu próxima cita en Vicky Nails." />
+  <meta name="theme-color" content="#c45371" />
+
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png" />
+  <link rel="apple-touch-icon" href="./assets/icon-192.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./styles.css?v=4" />
+</head>
+<body class="booking-body">
+  <main class="booking-wrap">
+    <!-- Hero -->
+    <header class="booking-hero">
+      <img id="bk-studio-avatar" class="booking-avatar" src="./assets/studio-avatar.jpg" alt="Logo del estudio" />
+      <h1 id="bk-studio-name" class="booking-title">Vicky Nails</h1>
+      <p class="booking-tagline">Elige tu diseño, tus colores y reserva tu próxima cita en menos de un minuto.</p>
+      <div class="booking-chips">
+        <span class="badge badge-accent">Lun – Sáb · 9:00 a 18:00</span>
+        <span class="badge badge-neutral">Vista previa para clientas</span>
+      </div>
+    </header>
+
+    <!-- Main Form -->
+    <div id="booking-flow">
+      <!-- Step 1: Design -->
+      <section class="bk-card" aria-labelledby="step1-title">
+        <div class="bk-step-head">
+          <span class="bk-step-num">1</span>
+          <div>
+            <h2 id="step1-title" class="bk-step-title">Elige tu diseño</h2>
+            <p class="bk-step-sub">Toca una opción del catálogo o pide un diseño personalizado</p>
+          </div>
+        </div>
+        <div id="bk-designs-grid" class="bk-designs-grid"></div>
+      </section>
+
+      <!-- Step 2: Shape, length & colors -->
+      <section class="bk-card" aria-labelledby="step2-title">
+        <div class="bk-step-head">
+          <span class="bk-step-num">2</span>
+          <div>
+            <h2 id="step2-title" class="bk-step-title">Forma, largo y colores</h2>
+            <p class="bk-step-sub">Opcional · así Vicky prepara todo antes de que llegues</p>
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom:12px">
+          <span class="field-label">Forma de uña</span>
+          <div id="bk-shapes" class="filter-pills bk-wrap-pills"></div>
+        </div>
+
+        <div class="field" style="margin-bottom:12px">
+          <span class="field-label">Largo</span>
+          <div id="bk-lengths" class="filter-pills bk-wrap-pills"></div>
+        </div>
+
+        <div class="field">
+          <span class="field-label">Colores que te gustan</span>
+          <div id="bk-polishes" class="polish-picker"></div>
+        </div>
+      </section>
+
+      <!-- Step 3: Date & Time -->
+      <section class="bk-card" aria-labelledby="step3-title">
+        <div class="bk-step-head">
+          <span class="bk-step-num">3</span>
+          <div>
+            <h2 id="step3-title" class="bk-step-title">¿Cuándo te gustaría venir?</h2>
+            <p class="bk-step-sub">Selecciona un día y horario tentativo</p>
+          </div>
+        </div>
+
+        <div id="bk-days" class="bk-days-strip"></div>
+        <div class="field" style="margin-top:12px">
+          <span class="field-label">Hora preferida</span>
+          <div id="bk-times" class="bk-times-grid"></div>
+        </div>
+      </section>
+
+      <!-- Step 4: Client Info -->
+      <section class="bk-card" aria-labelledby="step4-title">
+        <div class="bk-step-head">
+          <span class="bk-step-num">4</span>
+          <div>
+            <h2 id="step4-title" class="bk-step-title">Tus datos</h2>
+            <p class="bk-step-sub">Para confirmar tu cita y anotar tus cuidados</p>
+          </div>
+        </div>
+
+        <form id="bk-form" class="form-grid">
+          <div class="field">
+            <label for="bk-name">Tu nombre *</label>
+            <input id="bk-name" class="input" type="text" required placeholder="Ej: Valeria Torres" />
+          </div>
+          <div class="field">
+            <label for="bk-phone">Tu WhatsApp</label>
+            <input id="bk-phone" class="input" type="tel" placeholder="Ej: 0412 123 4567" />
+          </div>
+          <div class="field">
+            <label for="bk-allergies">¿Alguna alergia o sensibilidad? (opcional)</label>
+            <input id="bk-allergies" class="input" type="text" placeholder="Ej: Alergia a HEMA, uña frágil..." />
+          </div>
+          <div class="field">
+            <label for="bk-notes">Notas o idea extra (opcional)</label>
+            <textarea id="bk-notes" class="textarea" placeholder="Ej: Tengo una uña rota, me gustaría traer una foto de referencia..."></textarea>
+          </div>
+        </form>
+      </section>
+
+      <!-- Sticky Summary Bar -->
+      <div class="bk-summary-card">
+        <div class="bk-summary-top">
+          <div>
+            <div id="bk-summary-design" class="bk-summary-main">Elige tu diseño</div>
+            <div id="bk-summary-when" class="bk-summary-sub">Selecciona día y hora</div>
+          </div>
+          <strong id="bk-summary-price" class="bk-summary-price"></strong>
+        </div>
+        <button id="bk-submit" class="btn btn-primary btn-full" type="submit" form="bk-form">
+          Solicitar cita por WhatsApp
+        </button>
+      </div>
+    </div>
+
+    <!-- Confirmation Screen -->
+    <section id="booking-done" class="bk-card bk-done-card" hidden>
+      <div class="bk-done-icon">
+        <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      </div>
+      <h2 class="editorial-title" style="margin-bottom:6px">¡Solicitud lista!</h2>
+      <p id="bk-done-text" class="bk-step-sub" style="font-size:0.88rem;margin-bottom:14px"></p>
+      <div id="bk-done-summary" class="bk-done-summary"></div>
+      <div class="bk-done-actions">
+        <a id="bk-wa-link" class="btn btn-whatsapp btn-full" href="#" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          Enviar solicitud por WhatsApp
+        </a>
+        <a class="btn btn-soft btn-full" href="./index.html">Ver en la libreta de la dueña →</a>
+        <button id="bk-reset" class="btn btn-outline btn-full" type="button">Hacer otra reserva</button>
+      </div>
+      <p class="bk-demo-note">
+        Modo muestra: esta reserva también se guardó en este dispositivo dentro de la libreta de Vicky para que puedan probar el flujo completo.
+      </p>
+    </section>
+
+    <footer class="bk-footer">
+      <a href="./index.html" class="bk-owner-link">¿Eres la dueña? Ir a mi libreta</a>
+    </footer>
+  </main>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="./data.js"></script>
+  <script>
+    (() => {
+      "use strict";
+
+      const TIME_SLOTS = ["09:00", "10:30", "12:00", "14:00", "15:30", "17:00"];
+      const DAYS_SHORT = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+      const MONTHS_SHORT = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+
+      const state = loadState();
+      const studioName = state.studio.name || "Vicky Nails";
+      document.title = `Reservar cita · ${studioName}`;
+      document.getElementById("bk-studio-name").textContent = studioName;
+      document.getElementById("bk-studio-avatar").src = state.studio.avatar || "./assets/studio-avatar.jpg";
+
+      const esc = (v) => String(v ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+
+      const money = (n) => {
+        const num = Number(n || 0);
+        const cur = state.studio.currency || "$";
+        return `${cur}${Number.isInteger(num) ? num : num.toFixed(2)}`;
+      };
+
+      const toast = (msg) => {
+        const c = document.getElementById("toast-container");
+        const el = document.createElement("div");
+        el.className = "toast";
+        el.textContent = msg;
+        c.appendChild(el);
+        setTimeout(() => { el.style.opacity = "0"; setTimeout(() => el.remove(), 250); }, 2200);
+      };
+
+      // Build upcoming open days (next 10 non-Sunday days)
+      const openDays = [];
+      let offset = 0;
+      while (openDays.length < 10 && offset < 21) {
+        const iso = addDaysISO(todayISO(), offset);
+        const d = parseISODate(iso);
+        if (d && d.getDay() !== 0) {
+          openDays.push({
+            iso,
+            dayLabel: offset === 0 ? "Hoy" : (offset === 1 ? "Mañ." : DAYS_SHORT[d.getDay()]),
+            num: d.getDate(),
+            month: MONTHS_SHORT[d.getMonth()]
+          });
+        }
+        offset++;
+      }
+
+      const designs = state.designs.length ? state.designs : createDemoState().designs;
+      const polishes = state.polishes.length ? state.polishes : createDemoState().polishes;
+
+      let selectedDesignId = designs[0]?.id || "custom";
+      let selectedShape = NAIL_SHAPES[0];
+      let selectedLength = NAIL_LENGTHS[1];
+      let selectedPolishIds = new Set(designs[0]?.polishIds || []);
+      let selectedDate = openDays[1]?.iso || openDays[0]?.iso;
+      let selectedTime = "10:30";
+
+      function getSelectedDesign() {
+        if (selectedDesignId === "custom") return null;
+        return designs.find((d) => d.id === selectedDesignId) || null;
+      }
+
+      function formatPrettyDate(iso) {
+        const d = parseISODate(iso);
+        if (!d) return iso;
+        return `${DAYS_SHORT[d.getDay()]}, ${d.getDate()} ${MONTHS_SHORT[d.getMonth()]}`;
+      }
+
+      function isSlotTaken(date, time) {
+        return state.appointments.some(
+          (a) => a.status === "scheduled" && a.date === date && a.time === time
+        );
+      }
+
+      function renderDesigns() {
+        const grid = document.getElementById("bk-designs-grid");
+        grid.innerHTML = designs.map((d) => `
+          <button type="button" class="bk-design-opt ${selectedDesignId === d.id ? "selected" : ""}" data-design="${esc(d.id)}">
+            <div class="bk-design-img-wrap">
+              <img src="${esc(d.image)}" alt="${esc(d.name)}" loading="lazy" />
+              ${selectedDesignId === d.id ? `<span class="bk-check">✓</span>` : ""}
+            </div>
+            <div class="bk-design-meta">
+              <strong>${esc(d.name)}</strong>
+              <span>${esc(money(d.price))} · ${esc(d.duration || 60)} min</span>
+            </div>
+          </button>
+        `).join("") + `
+          <button type="button" class="bk-design-opt bk-design-custom ${selectedDesignId === "custom" ? "selected" : ""}" data-design="custom">
+            <div class="bk-custom-box">
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+              <span>Personalizado</span>
+            </div>
+            <div class="bk-design-meta">
+              <strong>Otro diseño</strong>
+              <span>A cotizar</span>
+            </div>
+          </button>
+        `;
+      }
+
+      function renderPreferences() {
+        document.getElementById("bk-shapes").innerHTML = NAIL_SHAPES.map((s) => `
+          <button type="button" class="pill ${selectedShape === s ? "active" : ""}" data-shape="${esc(s)}">${esc(s)}</button>
+        `).join("");
+
+        document.getElementById("bk-lengths").innerHTML = NAIL_LENGTHS.map((l) => `
+          <button type="button" class="pill ${selectedLength === l ? "active" : ""}" data-length="${esc(l)}">${esc(l)}</button>
+        `).join("");
+
+        document.getElementById("bk-polishes").innerHTML = polishes
+          .filter((p) => p.stock !== "out")
+          .map((p) => `
+            <button type="button" class="polish-chip ${selectedPolishIds.has(p.id) ? "selected" : ""}" data-pid="${esc(p.id)}">
+              <span class="swatch-dot swatch-dot-sm" style="background:${esc(p.hex)}"></span>
+              <span>${esc(p.name)}</span>
+            </button>
+          `).join("");
+      }
+
+      function renderSchedule() {
+        document.getElementById("bk-days").innerHTML = openDays.map((day) => `
+          <button type="button" class="bk-day-btn ${selectedDate === day.iso ? "selected" : ""}" data-date="${esc(day.iso)}">
+            <span class="bk-day-name">${esc(day.dayLabel)}</span>
+            <strong class="bk-day-num">${day.num}</strong>
+            <span class="bk-day-month">${esc(day.month)}</span>
+          </button>
+        `).join("");
+
+        document.getElementById("bk-times").innerHTML = TIME_SLOTS.map((slot) => {
+          const taken = isSlotTaken(selectedDate, slot);
+          return `
+            <button type="button" class="bk-time-btn ${selectedTime === slot && !taken ? "selected" : ""} ${taken ? "taken" : ""}" data-time="${esc(slot)}" ${taken ? "disabled" : ""}>
+              <span>${esc(slot)}</span>
+              ${taken ? `<small>Ocupado</small>` : ""}
+            </button>
+          `;
+        }).join("");
+
+        if (isSlotTaken(selectedDate, selectedTime)) {
+          const firstOpen = TIME_SLOTS.find((s) => !isSlotTaken(selectedDate, s));
+          if (firstOpen) {
+            selectedTime = firstOpen;
+            renderSchedule();
+            return;
+          }
+        }
+      }
+
+      function renderSummary() {
+        const d = getSelectedDesign();
+        document.getElementById("bk-summary-design").textContent = d ? d.name : "Diseño personalizado";
+        document.getElementById("bk-summary-when").textContent = `${formatPrettyDate(selectedDate)} · ${selectedTime} · ${selectedShape} ${selectedLength}`;
+        document.getElementById("bk-summary-price").textContent = d ? money(d.price) : "A cotizar";
+      }
+
+      function renderAll() {
+        renderDesigns();
+        renderPreferences();
+        renderSchedule();
+        renderSummary();
+      }
+
+      // Event wiring
+      document.getElementById("bk-designs-grid").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-design]");
+        if (!btn) return;
+        selectedDesignId = btn.dataset.design;
+        const d = getSelectedDesign();
+        if (d && d.polishIds?.length) {
+          selectedPolishIds = new Set(d.polishIds);
+        }
+        renderDesigns();
+        renderPreferences();
+        renderSummary();
+      });
+
+      document.getElementById("bk-shapes").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-shape]");
+        if (!btn) return;
+        selectedShape = btn.dataset.shape;
+        renderPreferences();
+        renderSummary();
+      });
+
+      document.getElementById("bk-lengths").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-length]");
+        if (!btn) return;
+        selectedLength = btn.dataset.length;
+        renderPreferences();
+        renderSummary();
+      });
+
+      document.getElementById("bk-polishes").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-pid]");
+        if (!btn) return;
+        const id = btn.dataset.pid;
+        if (selectedPolishIds.has(id)) selectedPolishIds.delete(id);
+        else selectedPolishIds.add(id);
+        renderPreferences();
+      });
+
+      document.getElementById("bk-days").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-date]");
+        if (!btn) return;
+        selectedDate = btn.dataset.date;
+        renderSchedule();
+        renderSummary();
+      });
+
+      document.getElementById("bk-times").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-time]");
+        if (!btn || btn.disabled) return;
+        selectedTime = btn.dataset.time;
+        renderSchedule();
+        renderSummary();
+      });
+
+      document.getElementById("bk-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("bk-name").value.trim();
+        if (!name) {
+          toast("Escribe tu nombre para reservar");
+          return;
+        }
+        const phone = document.getElementById("bk-phone").value.trim();
+        const allergies = document.getElementById("bk-allergies").value.trim();
+        const notes = document.getElementById("bk-notes").value.trim();
+        const design = getSelectedDesign();
+        const colorIds = Array.from(selectedPolishIds);
+        const colorNames = polishes.filter((p) => colorIds.includes(p.id)).map((p) => p.name);
+        const designLabel = design ? design.name : "Diseño personalizado";
+        const priceVal = design ? Number(design.price || 0) : 0;
+
+        // Build WhatsApp message
+        const lines = [
+          `¡Hola! Soy *${name}* y me gustaría agendar una cita en *${studioName}* 💅`,
+          ``,
+          `📅 *Día:* ${formatPrettyDate(selectedDate)} a las ${selectedTime}`,
+          `✨ *Diseño:* ${designLabel}${design ? ` (${money(design.price)})` : ""}`,
+          `💎 *Forma y largo:* ${selectedShape} · ${selectedLength}`,
+          colorNames.length ? `🎨 *Colores:* ${colorNames.join(", ")}` : null,
+          allergies ? `⚠️ *Alergias / cuidado:* ${allergies}` : null,
+          notes ? `📝 *Notas:* ${notes}` : null,
+          phone ? `📱 *Mi WhatsApp:* ${phone}` : null,
+          ``,
+          `¿Tienes disponibilidad en ese horario?`
+        ].filter((line) => line !== null);
+
+        const waUrl = `https://wa.me/?text=${encodeURIComponent(lines.join("\n"))}`;
+
+        // Save to localStorage for seamless single-device demo!
+        let client = state.clients.find((c) => c.name.toLowerCase() === name.toLowerCase());
+        if (!client) {
+          client = {
+            id: uid("c"),
+            name,
+            phone: phone.replace(/[^\d]/g, ""),
+            shape: selectedShape,
+            length: selectedLength,
+            serviceType: "Semipermanente",
+            retouchDays: Number(state.studio.defaultRetouchDays || 21),
+            lastVisit: "",
+            nextRetouch: selectedDate,
+            allergies,
+            polishIds: colorIds,
+            favoriteDesignId: design ? design.id : "",
+            stamps: 0,
+            notes,
+            history: []
+          };
+          state.clients.push(client);
+        } else {
+          if (phone) client.phone = phone.replace(/[^\d]/g, "");
+          if (allergies) client.allergies = allergies;
+          if (colorIds.length) client.polishIds = colorIds;
+          if (design) client.favoriteDesignId = design.id;
+        }
+
+        state.appointments.push({
+          id: uid("a"),
+          clientId: client.id,
+          date: selectedDate,
+          time: selectedTime,
+          designId: design ? design.id : "",
+          designName: designLabel,
+          polishIds: colorIds,
+          price: priceVal,
+          status: "scheduled",
+          notes: notes || (allergies ? `Alergia: ${allergies}` : "Reservada desde página pública")
+        });
+        saveState(state);
+
+        // Show done screen
+        document.getElementById("booking-flow").hidden = true;
+        const doneEl = document.getElementById("booking-done");
+        doneEl.hidden = false;
+        document.getElementById("bk-done-text").textContent =
+          `¡Gracias, ${name}! Envía tu mensaje por WhatsApp para que ${studioName} te confirme el horario.`;
+        document.getElementById("bk-done-summary").innerHTML = `
+          <div><strong>Diseño:</strong> ${esc(designLabel)}${design ? ` (${esc(money(design.price))})` : ""}</div>
+          <div><strong>Fecha:</strong> ${esc(formatPrettyDate(selectedDate))} · ${esc(selectedTime)}</div>
+          <div><strong>Uñas:</strong> ${esc(selectedShape)} · ${esc(selectedLength)}</div>
+          ${colorNames.length ? `<div><strong>Colores:</strong> ${esc(colorNames.join(", "))}</div>` : ""}
+          ${allergies ? `<div><strong>Alergias:</strong> ${esc(allergies)}</div>` : ""}
+        `;
+        document.getElementById("bk-wa-link").href = waUrl;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        toast("Cita lista y agregada a la libreta");
+      });
+
+      document.getElementById("bk-reset").addEventListener("click", () => {
+        document.getElementById("bk-form").reset();
+        document.getElementById("booking-done").hidden = true;
+        document.getElementById("booking-flow").hidden = false;
+        renderAll();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
