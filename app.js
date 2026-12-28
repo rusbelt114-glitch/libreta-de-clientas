@@ -628,6 +628,18 @@
         </div>
         <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
       </button>
+      <button class="notebook-row" type="button" id="tool-export-csv">
+        <div class="notebook-row-left">
+          <div class="notebook-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+          </div>
+          <div>
+            <span class="notebook-title">Exportar para Google Sheets (CSV)</span>
+            <span class="notebook-desc">Descarga tus clientas o reservas listas para subir a tu Drive</span>
+          </div>
+        </div>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
       <button class="notebook-row" type="button" id="tool-backup">
         <div class="notebook-row-left">
           <div class="notebook-icon">
@@ -687,6 +699,7 @@
         }
       });
     });
+    toolsEl.querySelector("#tool-export-csv").addEventListener("click", openCsvExportModal);
     toolsEl.querySelector("#tool-studio").addEventListener("click", openStudioModal);
     toolsEl.querySelector("#tool-install").addEventListener("click", openInstallModal);
     toolsEl.querySelector("#tool-backup").addEventListener("click", openBackupModal);
@@ -1953,6 +1966,83 @@
           renderAll();
           closeModal();
           toast("Ajustes guardados");
+        });
+      }
+    });
+  }
+
+  function csvCell(val) {
+    const s = String(val ?? "");
+    return `"${s.replace(/"/g, '""')}"`;
+  }
+
+  function downloadTextFile(filename, content, mime = "text/csv;charset=utf-8;") {
+    const blob = new Blob(["\uFEFF" + content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function openCsvExportModal() {
+    openModal({
+      title: "Exportar para Google Sheets",
+      bodyHTML: `
+        <p style="font-size:0.86rem;color:var(--text-muted);margin:0 0 12px">
+          Descarga tus tablas en formato <strong>CSV</strong> listas para importar a tu hoja de Google Drive (<em>Archivo → Importar → Subir</em>).
+        </p>
+        <p style="font-size:0.76rem;color:var(--text-soft);margin:0">
+          Las columnas coinciden exactamente con las pestañas <strong>Clientas</strong> y <strong>Reservas</strong> (sin columna de contraseñas).
+        </p>
+      `,
+      footerHTML: `
+        <button class="btn btn-outline" style="flex:1" type="button" id="csv-dl-reservas">Reservas (.csv)</button>
+        <button class="btn btn-primary" style="flex:1" type="button" id="csv-dl-clientas">Clientas (.csv)</button>
+      `,
+      onMount: (_, footer) => {
+        footer.querySelector("#csv-dl-clientas").addEventListener("click", () => {
+          const header = ["ID", "Nombre", "Apellido", "Teléfono", "Forma", "Largo", "Alergias", "Colores favoritos", "Sellos", "Fecha registro", "Notas"];
+          const rows = state.clients.map((c) => {
+            const split = splitFullName(c.name);
+            const colors = getPolishesByIds(c.polishIds).map((p) => p.name).join(" · ");
+            return [
+              c.id,
+              c.firstName || split.firstName,
+              c.lastName || split.lastName,
+              c.phone || "",
+              c.shape || "",
+              c.length || "",
+              c.allergies || "",
+              colors,
+              Number(c.stamps || 0),
+              c.registeredAt || todayISO(),
+              c.notes || ""
+            ].map(csvCell).join(",");
+          });
+          downloadTextFile(`clientas-vicky-nails-${todayISO()}.csv`, [header.map(csvCell).join(","), ...rows].join("\n"));
+          toast("CSV de clientas descargado");
+        });
+        footer.querySelector("#csv-dl-reservas").addEventListener("click", () => {
+          const header = ["ID", "Fecha", "Hora", "Clienta", "Teléfono", "Estilo / Diseño", "Precio o rango", "Forma y largo", "Notas", "Estado"];
+          const rows = state.appointments.map((a) => {
+            const c = getClient(a.clientId);
+            return [
+              a.id,
+              a.date || "",
+              a.time || "",
+              c ? c.name : "",
+              c ? (c.phone || "") : "",
+              a.designName || "",
+              formatMoney(a.price),
+              c ? `${c.shape || ""} · ${c.length || ""}` : "",
+              a.notes || "",
+              a.status === "completed" ? "Realizada" : "Agendada"
+            ].map(csvCell).join(",");
+          });
+          downloadTextFile(`reservas-vicky-nails-${todayISO()}.csv`, [header.map(csvCell).join(","), ...rows].join("\n"));
+          toast("CSV de reservas descargado");
         });
       }
     });

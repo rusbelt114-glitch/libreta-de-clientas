@@ -2923,3 +2923,71 @@ textarea:focus-visible {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* ---------- Returning Client Lookup (reservar.html) ---------- */
+
+.bk-lookup-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.bk-lookup-row .input {
+  flex: 1;
+  min-width: 0;
+}
+
+.bk-lookup-msg {
+  font-size: 0.78rem;
+  color: var(--danger);
+  margin: 7px 2px 0;
+}
+
+.bk-found-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--ok-bg);
+  border: 1px solid #bfe3cf;
+  border-radius: 14px;
+  padding: 11px 13px;
+  margin-bottom: 12px;
+  color: var(--ok);
+}
+
+.bk-found-card strong {
+  display: block;
+  font-size: 0.9rem;
+  color: #1f5a40;
+}
+
+.bk-found-card span {
+  display: block;
+  font-size: 0.75rem;
+  color: #2c7052;
+  margin-top: 1px;
+}
+
+.bk-found-switch {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--ok);
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid #bfe3cf;
+  border-radius: var(--radius-pill);
+  padding: 5px 10px;
+  white-space: nowrap;
+}
+
+.bk-inline-note {
+  font-size: 0.73rem;
+  color: var(--text-soft);
+  margin: 0;
+  line-height: 1.35;
+}
+
+.bk-quick-link {
+  text-decoration: none;
+  cursor: pointer;
+}

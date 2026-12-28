@@ -419,12 +419,59 @@ function createEmptyState(existingStudio) {
   };
 }
 
+function splitFullName(fullName) {
+  const parts = String(fullName || "").trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return { firstName: "", lastName: "" };
+  if (parts.length === 1) return { firstName: parts[0], lastName: "" };
+  return { firstName: parts[0], lastName: parts.slice(1).join(" ") };
+}
+
+function normalizePhone(phone) {
+  let digits = String(phone || "").replace(/[^\d]/g, "");
+  if (digits.startsWith("00")) digits = digits.slice(2);
+  // Match Venezuelan local 0412... with 58412...
+  if (digits.startsWith("0") && digits.length === 11) {
+    digits = "58" + digits.slice(1);
+  }
+  return digits;
+}
+
+function findClientByPhone(clients, inputPhone) {
+  const target = normalizePhone(inputPhone);
+  if (target.length < 7) return null;
+  const tail = target.slice(-10);
+  return (clients || []).find((c) => {
+    const cur = normalizePhone(c.phone);
+    if (!cur) return false;
+    return cur === target || (tail.length >= 9 && cur.slice(-10) === tail);
+  }) || null;
+}
+
+function ensureClientFields(c) {
+  const split = splitFullName(c.name || `${c.firstName || ""} ${c.lastName || ""}`);
+  return {
+    ...c,
+    firstName: c.firstName || split.firstName,
+    lastName: c.lastName || split.lastName,
+    name: (c.name || `${c.firstName || ""} ${c.lastName || ""}`).trim(),
+    registeredAt: c.registeredAt || c.lastVisit || todayISO()
+  };
+}
+
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return createDemoState();
+    if (!raw) {
+      const demo = createDemoState();
+      demo.clients = demo.clients.map(ensureClientFields);
+      return demo;
+    }
     const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== "object") return createDemoState();
+    if (!parsed || typeof parsed !== "object") {
+      const demo = createDemoState();
+      demo.clients = demo.clients.map(ensureClientFields);
+      return demo;
+    }
     const mergedStudio = { ...createDemoState().studio, ...(parsed.studio || {}) };
     if (mergedStudio.name === "Valen Nails") {
       mergedStudio.name = "Vicky Nails";
@@ -433,14 +480,16 @@ function loadState() {
       ...createDemoState(),
       ...parsed,
       studio: mergedStudio,
-      clients: Array.isArray(parsed.clients) ? parsed.clients : [],
+      clients: Array.isArray(parsed.clients) ? parsed.clients.map(ensureClientFields) : [],
       polishes: Array.isArray(parsed.polishes) ? parsed.polishes : [],
       designs: Array.isArray(parsed.designs) ? parsed.designs : [],
       appointments: Array.isArray(parsed.appointments) ? parsed.appointments : []
     };
   } catch (err) {
     console.warn("Error leyendo estado local:", err);
-    return createDemoState();
+    const demo = createDemoState();
+    demo.clients = demo.clients.map(ensureClientFields);
+    return demo;
   }
 }
 

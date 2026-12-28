@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="./styles.css?v=7" />
+  <link rel="stylesheet" href="./styles.css?v=8" />
 </head>
 <body class="booking-body">
   <main class="booking-wrap">
@@ -25,7 +25,7 @@
       <p class="booking-tagline">Elige un diseño del catálogo o mira un rango estimado según el nivel, y reserva tu próxima cita.</p>
       <div class="booking-chips">
         <span class="badge badge-accent">Lun – Sáb · 9:00 a 18:00</span>
-        <span class="badge badge-neutral">Reserva rápida</span>
+        <button id="bk-hero-returning" type="button" class="badge badge-neutral bk-quick-link" style="border:1px solid var(--border-strong)">¿Ya eres clienta? Buscar mi perfil</button>
       </div>
     </header>
 
@@ -127,24 +127,59 @@
         </div>
       </section>
 
-      <!-- Step 4: Client Info -->
-      <section class="bk-card" aria-labelledby="step4-title">
+      <!-- Step 4: Client Registration / Returning Lookup (no password) -->
+      <section id="step4-section" class="bk-card" aria-labelledby="step4-title">
         <div class="bk-step-head">
           <span class="bk-step-num">4</span>
           <div>
             <h2 id="step4-title" class="bk-step-title">Tus datos</h2>
-            <p class="bk-step-sub">Para confirmar tu cita y anotar tus cuidados</p>
+            <p class="bk-step-sub">Regístrate una sola vez o busca tu perfil por teléfono para no repetir todo</p>
           </div>
         </div>
 
-        <form id="bk-form" class="form-grid">
+        <div class="bk-mode-tabs" role="tablist" aria-label="Tipo de clienta">
+          <button id="ctab-new" class="bk-mode-tab active" type="button" role="tab" aria-selected="true">Soy nueva</button>
+          <button id="ctab-returning" class="bk-mode-tab" type="button" role="tab" aria-selected="false">Ya estoy registrada</button>
+        </div>
+
+        <!-- Returning lookup panel -->
+        <div id="bk-lookup-panel" hidden style="margin-bottom:14px">
           <div class="field">
-            <label for="bk-name">Tu nombre *</label>
-            <input id="bk-name" class="input" type="text" required placeholder="Ej: Valeria Torres" />
+            <label for="bk-lookup-phone">Escribe tu teléfono / WhatsApp</label>
+            <div class="bk-lookup-row">
+              <input id="bk-lookup-phone" class="input" type="tel" placeholder="Ej: 0412 555 0101" />
+              <button id="bk-lookup-btn" class="btn btn-primary" type="button">Buscar</button>
+            </div>
+            <p id="bk-lookup-msg" class="bk-lookup-msg" hidden></p>
+          </div>
+          <p class="bk-inline-note" style="margin-top:6px">
+            Simulación en este dispositivo · para probar usa el teléfono de ejemplo <strong>0412 555 0101</strong> (Camila).
+          </p>
+        </div>
+
+        <!-- Recognized client welcome card -->
+        <div id="bk-found-card" class="bk-found-card" hidden>
+          <div>
+            <strong id="bk-found-name"></strong>
+            <span id="bk-found-meta"></span>
+          </div>
+          <button id="bk-found-switch" class="bk-found-switch" type="button">Cambiar</button>
+        </div>
+
+        <form id="bk-form" class="form-grid">
+          <div class="form-row">
+            <div class="field">
+              <label for="bk-first-name">Nombre *</label>
+              <input id="bk-first-name" class="input" type="text" required placeholder="Ej: Valeria" />
+            </div>
+            <div class="field">
+              <label for="bk-last-name">Apellido *</label>
+              <input id="bk-last-name" class="input" type="text" required placeholder="Ej: Torres" />
+            </div>
           </div>
           <div class="field">
-            <label for="bk-phone">Tu WhatsApp</label>
-            <input id="bk-phone" class="input" type="tel" placeholder="Ej: 0412 123 4567" />
+            <label for="bk-phone">Teléfono / WhatsApp *</label>
+            <input id="bk-phone" class="input" type="tel" required placeholder="Ej: 0412 123 4567" />
           </div>
           <div class="field">
             <label for="bk-allergies">¿Alguna alergia o sensibilidad? (opcional)</label>
@@ -154,6 +189,9 @@
             <label for="bk-notes">Notas o idea extra (opcional)</label>
             <textarea id="bk-notes" class="textarea" placeholder="Ej: Tengo una uña rota, te envío mi foto de referencia por WhatsApp..."></textarea>
           </div>
+          <p class="bk-inline-note">
+            Sin contraseña por seguridad y comodidad: en esta simulación tus datos se guardan en este dispositivo (JSON local) y la próxima vez solo ingresas tu teléfono.
+          </p>
         </form>
       </section>
 
@@ -200,7 +238,7 @@
 
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
-  <script src="./data.js?v=7"></script>
+  <script src="./data.js?v=8"></script>
   <script>
     (() => {
       "use strict";
@@ -586,14 +624,111 @@
         renderSummary();
       });
 
-      document.getElementById("bk-form").addEventListener("submit", (e) => {
-        e.preventDefault();
-        const name = document.getElementById("bk-name").value.trim();
-        if (!name) {
-          toast("Escribe tu nombre para reservar");
+      let clientMode = "new"; // "new" | "returning"
+      let recognizedClient = null;
+
+      function setClientMode(mode) {
+        clientMode = mode;
+        const isRet = mode === "returning";
+        document.getElementById("ctab-new").classList.toggle("active", !isRet);
+        document.getElementById("ctab-new").setAttribute("aria-selected", String(!isRet));
+        document.getElementById("ctab-returning").classList.toggle("active", isRet);
+        document.getElementById("ctab-returning").setAttribute("aria-selected", String(isRet));
+        document.getElementById("bk-lookup-panel").hidden = !isRet || !!recognizedClient;
+        document.getElementById("bk-lookup-msg").hidden = true;
+      }
+
+      function applyRecognizedClient(client) {
+        recognizedClient = client;
+        const split = splitFullName(client.name);
+        document.getElementById("bk-first-name").value = client.firstName || split.firstName;
+        document.getElementById("bk-last-name").value = client.lastName || split.lastName;
+        document.getElementById("bk-phone").value = client.phone || "";
+        document.getElementById("bk-allergies").value = client.allergies || "";
+
+        if (client.shape && NAIL_SHAPES.includes(client.shape)) selectedShape = client.shape;
+        if (client.length && NAIL_LENGTHS.includes(client.length)) selectedLength = client.length;
+        if (Array.isArray(client.polishIds) && client.polishIds.length) {
+          selectedPolishIds = new Set(client.polishIds);
+        }
+        if (client.favoriteDesignId && designs.some((d) => d.id === client.favoriteDesignId)) {
+          selectedDesignId = client.favoriteDesignId;
+        }
+
+        document.getElementById("bk-lookup-panel").hidden = true;
+        const foundCard = document.getElementById("bk-found-card");
+        foundCard.hidden = false;
+        document.getElementById("bk-found-name").textContent = `¡Hola de nuevo, ${client.firstName || client.name}!`;
+        document.getElementById("bk-found-meta").textContent =
+          `${client.name} · ${Number(client.stamps || 0)}/10 sellos · Tus preferencias fueron cargadas`;
+
+        renderAll();
+        toast(`Perfil cargado: ${client.firstName || client.name}`);
+      }
+
+      function clearRecognizedClient() {
+        recognizedClient = null;
+        document.getElementById("bk-found-card").hidden = true;
+        document.getElementById("bk-lookup-phone").value = "";
+        document.getElementById("bk-form").reset();
+        setClientMode("returning");
+      }
+
+      document.getElementById("bk-hero-returning").addEventListener("click", () => {
+        setClientMode("returning");
+        document.getElementById("step4-section").scrollIntoView({ behavior: "smooth", block: "start" });
+        setTimeout(() => document.getElementById("bk-lookup-phone").focus(), 350);
+      });
+
+      document.getElementById("ctab-new").addEventListener("click", () => {
+        recognizedClient = null;
+        document.getElementById("bk-found-card").hidden = true;
+        setClientMode("new");
+      });
+      document.getElementById("ctab-returning").addEventListener("click", () => setClientMode("returning"));
+      document.getElementById("bk-found-switch").addEventListener("click", clearRecognizedClient);
+
+      function handlePhoneLookup() {
+        const raw = document.getElementById("bk-lookup-phone").value.trim();
+        const msgEl = document.getElementById("bk-lookup-msg");
+        if (raw.replace(/[^\d]/g, "").length < 7) {
+          msgEl.textContent = "Escribe tu número completo (al menos 7 dígitos).";
+          msgEl.hidden = false;
           return;
         }
+        const match = findClientByPhone(state.clients, raw);
+        if (!match) {
+          msgEl.textContent = "No encontramos ese teléfono. Cambia a \"Soy nueva\" y regístrate una vez.";
+          msgEl.hidden = false;
+          return;
+        }
+        msgEl.hidden = true;
+        applyRecognizedClient(match);
+      }
+
+      document.getElementById("bk-lookup-btn").addEventListener("click", handlePhoneLookup);
+      document.getElementById("bk-lookup-phone").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          handlePhoneLookup();
+        }
+      });
+
+      document.getElementById("bk-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const firstName = document.getElementById("bk-first-name").value.trim();
+        const lastName = document.getElementById("bk-last-name").value.trim();
         const phone = document.getElementById("bk-phone").value.trim();
+        if (!firstName || !lastName) {
+          toast("Escribe tu nombre y apellido");
+          return;
+        }
+        if (phone.replace(/[^\d]/g, "").length < 7) {
+          toast("Escribe un teléfono válido");
+          return;
+        }
+        const name = `${firstName} ${lastName}`.trim();
+        const normPhone = normalizePhone(phone);
         const allergies = document.getElementById("bk-allergies").value.trim();
         const extraNotes = document.getElementById("bk-notes").value.trim();
         const colorIds = Array.from(selectedPolishIds);
@@ -621,26 +756,29 @@
           colorNames.length ? `🎨 *Colores:* ${colorNames.join(", ")}` : null,
           allergies ? `⚠️ *Alergias / cuidado:* ${allergies}` : null,
           extraNotes ? `📝 *Notas:* ${extraNotes}` : null,
-          phone ? `📱 *Mi WhatsApp:* ${phone}` : null,
+          `📱 *Mi WhatsApp:* ${phone}`,
           ``,
           `¿Tienes disponibilidad? Si hace falta, te mando foto de referencia para confirmar el precio exacto.`
         ].filter((line) => line !== null);
 
         const waUrl = `https://wa.me/?text=${encodeURIComponent(lines.join("\n"))}`;
 
-        // Save to localStorage for seamless single-device demo
-        let client = state.clients.find((c) => c.name.toLowerCase() === name.toLowerCase());
+        // Save/update client profile in local JSON storage (no password!)
+        let client = recognizedClient || findClientByPhone(state.clients, phone);
         if (!client) {
           client = {
             id: uid("c"),
+            firstName,
+            lastName,
             name,
-            phone: phone.replace(/[^\d]/g, ""),
+            phone: normPhone,
             shape: selectedShape,
             length: selectedLength,
             serviceType: "Semipermanente",
             retouchDays: Number(state.studio.defaultRetouchDays || 21),
             lastVisit: "",
             nextRetouch: selectedDate,
+            registeredAt: todayISO(),
             allergies,
             polishIds: colorIds,
             favoriteDesignId: design ? design.id : "",
@@ -650,8 +788,13 @@
           };
           state.clients.push(client);
         } else {
-          if (phone) client.phone = phone.replace(/[^\d]/g, "");
-          if (allergies) client.allergies = allergies;
+          client.firstName = firstName;
+          client.lastName = lastName;
+          client.name = name;
+          client.phone = normPhone;
+          client.shape = selectedShape;
+          client.length = selectedLength;
+          client.allergies = allergies;
           if (colorIds.length) client.polishIds = colorIds;
           if (design) client.favoriteDesignId = design.id;
         }
@@ -675,8 +818,9 @@
         const doneEl = document.getElementById("booking-done");
         doneEl.hidden = false;
         document.getElementById("bk-done-text").textContent =
-          `¡Gracias, ${name}! Envía tu mensaje por WhatsApp para que ${studioName} te confirme el horario y el precio final.`;
+          `¡Gracias, ${firstName}! Envía tu mensaje por WhatsApp para que ${studioName} te confirme el horario y el precio final.`;
         document.getElementById("bk-done-summary").innerHTML = `
+          <div><strong>Clienta:</strong> ${esc(name)} · ${esc(phone)}</div>
           <div><strong>Estilo:</strong> ${esc(designLabel)} (${esc(priceLabel)})</div>
           <div><strong>Fecha:</strong> ${esc(formatPrettyDate(selectedDate))} · ${esc(selectedTime)}</div>
           <div><strong>Uñas:</strong> ${esc(selectedShape)} · ${esc(selectedLength)}${usingEstimate && est.retiro ? " · Con retiro previo" : ""}</div>
@@ -685,11 +829,14 @@
         `;
         document.getElementById("bk-wa-link").href = waUrl;
         window.scrollTo({ top: 0, behavior: "smooth" });
-        toast("Cita lista y agregada a la libreta");
+        toast("Perfil y cita guardados en la libreta");
       });
 
       document.getElementById("bk-reset").addEventListener("click", () => {
+        recognizedClient = null;
+        document.getElementById("bk-found-card").hidden = true;
         document.getElementById("bk-form").reset();
+        setClientMode("new");
         document.getElementById("booking-done").hidden = true;
         document.getElementById("booking-flow").hidden = false;
         renderAll();
